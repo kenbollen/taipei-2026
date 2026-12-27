@@ -53,6 +53,20 @@
     section { padding:18px; }
     .photo img { max-height:280px; }
   }
+
+  .weather-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0;}
+  .weather-card {background:#fbfaf7;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;}
+  .weather-icon {font-size:30px;line-height:1.2;margin:8px 0;}
+  .weather-temp {font-size:29px;line-height:1.2;font-weight:650;letter-spacing:-.05em;}
+  .weather-temp small {font-size:14px;letter-spacing:0;font-weight:400;}
+  .weather-condition {font-size:13px;min-height:46px;margin:8px 0;}
+  .rain-row {display:flex;justify-content:space-between;font-size:12px;gap:4px;margin-top:8px;}
+  .rain-track {height:6px;border-radius:8px;background:#dfe8ec;overflow:hidden;margin:4px 0 8px;}
+  .rain-track span {display:block;height:100%;background:#507c9c;border-radius:8px;}
+  .daily-weather {background:#edf3f2;border-radius:10px;padding:12px 14px;margin:12px 0 18px;font-size:14px;}
+  .daily-weather p {margin:4px 0 0;}
+  @media(max-width:740px){.weather-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  @media(max-width:350px){.weather-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -66,6 +80,7 @@
       <a href="#base">Hotel</a>
       <a href="#flights">Flights</a>
       <a href="#money">Rates</a>
+      <a href="#weather">Weather</a>
       <a href="#sun">Sun 27</a>
       <a href="#mon">Mon 28</a>
       <a href="#tue">Tue 29</a>
@@ -139,6 +154,7 @@
     <div class="links"><a href="https://rate.bot.com.tw/xrt?Lang=en-US">Bank of Taiwan exchange rates</a></div>
   </section>
 
+  <section id="weather"><div class="day-header"><h2>Weather in Taipei</h2><span class="chip">27–30 Dec</span></div><p class="subtle">Forecast snapshot · 27 December 2026, 09:14 Taipei time (UTC+8)</p><div class="weather-grid"><article class="weather-card"><small>Sun 27 Dec</small><div class="weather-icon" aria-hidden="true">🌤️</div><div class="weather-temp">14° <small>/ 11°C</small></div><div class="weather-condition">Morning showers; clearing later</div><div class="rain-row"><span>Day rain</span><b>55%</b></div><div class="rain-track" aria-hidden="true"><span style="width:55%"></span></div><div class="rain-row"><span>Night rain</span><b>1%</b></div><div class="rain-track" aria-hidden="true"><span style="width:1%"></span></div></article><article class="weather-card"><small>Mon 28 Dec</small><div class="weather-icon" aria-hidden="true">☀️</div><div class="weather-temp">21° <small>/ 16°C</small></div><div class="weather-condition">Mostly sunny, breezy morning</div><div class="rain-row"><span>Day rain</span><b>3%</b></div><div class="rain-track" aria-hidden="true"><span style="width:3%"></span></div><div class="rain-row"><span>Night rain</span><b>4%</b></div><div class="rain-track" aria-hidden="true"><span style="width:4%"></span></div></article><article class="weather-card"><small>Tue 29 Dec</small><div class="weather-icon" aria-hidden="true">🌤️</div><div class="weather-temp">20° <small>/ 18°C</small></div><div class="weather-condition">Bright periods; rain risk overnight</div><div class="rain-row"><span>Day rain</span><b>12%</b></div><div class="rain-track" aria-hidden="true"><span style="width:12%"></span></div><div class="rain-row"><span>Night rain</span><b>75%</b></div><div class="rain-track" aria-hidden="true"><span style="width:75%"></span></div></article><article class="weather-card"><small>Wed 30 Dec</small><div class="weather-icon" aria-hidden="true">🌦️</div><div class="weather-temp">27° <small>/ 19°C</small></div><div class="weather-condition">Warm, mostly cloudy; afternoon rain</div><div class="rain-row"><span>Day rain</span><b>73%</b></div><div class="rain-track" aria-hidden="true"><span style="width:73%"></span></div><div class="rain-row"><span>Night rain</span><b>57%</b></div><div class="rain-track" aria-hidden="true"><span style="width:57%"></span></div></article></div><p class="note"><b>Plan around the weather:</b> Monday is the best outdoor day. Sunday looks dry by the evening but cool; Tuesday has a higher overnight rain risk; Wednesday may turn wet in the afternoon. Bring layers and a compact umbrella.</p><p class="subtle">High / low temperatures in Celsius. Day and night rain probabilities refer to separate forecast periods; they are not additive. Forecasts can change and providers may differ. This is a saved snapshot, not an automatically refreshing feed.</p><div class="links"><a href="https://www.cwa.gov.tw/V8/E/">Latest Taiwan Central Weather Administration forecast</a><a href="https://www.accuweather.com/en/tw/taipei-city/315078/weather-forecast/315078">Updated Taipei forecast</a></div></section>
   <div id="days"></div>
 
   <section id="bars">
@@ -271,9 +287,12 @@ function links(p) {
   return `<div class="links"><a href="https://www.google.com/maps/search/?api=1&query=${d}">Map</a><a href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=transit">MRT from W</a><a href="https://www.google.com/maps/dir/?api=1&origin=${o}&destination=${d}&travelmode=driving">Driving from W</a><a href="https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[formatted_address]=${d}">Uber</a></div>`;
 }
 
+const weatherByDay = {"sun": "<div class=\"daily-weather\"><b>🌤️ 14° / 11°C · Rain: 55% day / 1% night</b><p>Morning showers; clearing later. Christmasland: wrap up warmly. The hourly forecast is dry from early afternoon into the evening.</p></div>", "mon": "<div class=\"daily-weather\"><b>☀️ 21° / 16°C · Rain: 3% day / 4% night</b><p>Mostly sunny, breezy morning. Best day for Elephant Mountain and skyline views.</p></div>", "tue": "<div class=\"daily-weather\"><b>🌤️ 20° / 18°C · Rain: 12% day / 75% night</b><p>Bright periods; rain risk overnight. Museum and Dihua Street as planned. Carry an umbrella for the evening.</p></div>", "wed": "<div class=\"daily-weather\"><b>🌦️ 27° / 19°C · Rain: 73% day / 57% night</b><p>Warm, mostly cloudy; afternoon rain. Visit Liberty Square in the morning and allow extra time for the airport transfer.</p></div>"};
+
 document.querySelector('#days').innerHTML = days.map(([id,date,title,events]) => `
   <section id="${id}">
     <div class="day-header"><div><small>${date.toUpperCase()}</small><h2>${title}</h2></div></div>
+    ${weatherByDay[id] || ''}
     ${events.map(([time,name,desc,p]) => `
       <div class="event">
         <b class="time">${time}</b>
